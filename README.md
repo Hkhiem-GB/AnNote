@@ -48,7 +48,7 @@ src/
 
 ## 3. Yêu cầu môi trường & Lệnh phát triển
 
-- **Node.js 20+** và **`pnpm`** (`pnpm install`)
+- **Node.js 24+** (yêu cầu bởi Capacitor CLI 9) và **`pnpm`** (`pnpm install`)
 - **Để build APK / AAB Android trên máy:**
   - **JDK 21** (ví dụ Eclipse Temurin 21, khớp cấu hình `JavaVersion.VERSION_21` & Gradle 9.8.2)
   - **Android SDK** (`ANDROID_HOME` trỏ tới thư mục SDK đã cài Platform & Build-Tools)
