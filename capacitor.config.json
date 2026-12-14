@@ -4,7 +4,7 @@
   "webDir": "dist",
   "plugins": {
     "SplashScreen": {
-      "launchShowDuration": 300,
+      "launchShowDuration": 0,
       "launchAutoHide": true,
       "backgroundColor": "#F5F1EC",
       "showSpinner": false

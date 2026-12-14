@@ -144,10 +144,13 @@ export function PlaceFormScreen({
       res.coords.latitude,
       res.coords.longitude
     );
+    setLocating(false);
     if (resolvedAddress) {
       setAddress(resolvedAddress);
+      onNotify('Đã cập nhật vị trí và địa chỉ', 'success');
+    } else {
+      onNotify('Đã ghim vị trí hiện tại. Bạn có thể nhập địa chỉ thủ công.', 'info');
     }
-    setLocating(false);
   };
 
   const toggleCategory = (catId: number) => {

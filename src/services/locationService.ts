@@ -28,19 +28,34 @@ export const locationService = {
           }
         }
 
-        const position = await Geolocation.getCurrentPosition({
-          enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 30000,
-        });
-
-        return {
-          coords: {
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-          },
-          error: null,
-        };
+        try {
+          const position = await Geolocation.getCurrentPosition({
+            enableHighAccuracy: true,
+            timeout: 8000,
+            maximumAge: 60000,
+          });
+          return {
+            coords: {
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude,
+            },
+            error: null,
+          };
+        } catch {
+          // Fallback to network/coarse location (works reliably indoors)
+          const fallbackPos = await Geolocation.getCurrentPosition({
+            enableHighAccuracy: false,
+            timeout: 8000,
+            maximumAge: 180000,
+          });
+          return {
+            coords: {
+              latitude: fallbackPos.coords.latitude,
+              longitude: fallbackPos.coords.longitude,
+            },
+            error: null,
+          };
+        }
       }
 
       if (typeof navigator === 'undefined' || !navigator.geolocation) {
@@ -53,10 +68,19 @@ export const locationService = {
       const position = await new Promise<GeolocationPosition>((resolve, reject) => {
         navigator.geolocation.getCurrentPosition(resolve, reject, {
           enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 30000,
+          timeout: 8000,
+          maximumAge: 60000,
         });
-      });
+      }).catch(
+        () =>
+          new Promise<GeolocationPosition>((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(resolve, reject, {
+              enableHighAccuracy: false,
+              timeout: 8000,
+              maximumAge: 180000,
+            });
+          })
+      );
 
       return {
         coords: {
@@ -75,7 +99,7 @@ export const locationService = {
       }
       return {
         coords: null,
-        error: 'Không thể lấy vị trí hiện tại. Hãy kiểm tra GPS hoặc thử lại.',
+        error: 'Không thể lấy vị trí hiện tại. Hãy bật GPS và thử lại.',
       };
     }
   },

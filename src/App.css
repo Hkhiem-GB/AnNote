@@ -128,37 +128,51 @@
   align-items: center;
 }
 
-.splash-logo-stage {
-  position: relative;
-  width: min(330px, 86vw);
-  overflow: hidden;
-  border-radius: 24px;
+.splash-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.splash-logo-img {
-  width: 100%;
+.splash-pin-svg {
+  width: clamp(66px, 18vw, 82px);
   height: auto;
-  display: block;
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.14));
+  flex-shrink: 0;
+  filter: drop-shadow(0 10px 18px rgba(230, 28, 57, 0.22));
 }
 
-.splash-sheen {
-  position: absolute;
-  inset: 0;
-  width: 45%;
-  background: linear-gradient(
-    110deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.26) 50%,
-    transparent 100%
-  );
-  pointer-events: none;
+.splash-wordmark-col {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.splash-wordmark-title {
+  font-size: clamp(32px, 9.2vw, 40px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+  white-space: nowrap;
+}
+
+.splash-wordmark-red {
+  color: #FF234D;
+}
+
+.splash-wordmark-sub {
+  margin-top: 6px;
+  display: flex;
+  justify-content: space-between;
+  font-size: clamp(11px, 3.2vw, 13.5px);
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 .splash-accent-bar {
   width: 84px;
   height: 3.5px;
-  margin-top: 4px;
+  margin-top: 16px;
   border-radius: 999px;
   background: linear-gradient(90deg, transparent, var(--red), transparent);
   transform-origin: center;
