@@ -36,14 +36,14 @@ Mỗi khi chuẩn bị phát hành bản cập nhật mới:
 
 Để build được APK/AAB trực tiếp trên máy Windows/macOS/Linux:
 
-1. **Cài JDK 17 hoặc JDK 21** (ví dụ Eclipse Temurin 21) và đặt `JAVA_HOME`.
+1. **Cài JDK 21** (ví dụ Eclipse Temurin 21, khớp với `JavaVersion.VERSION_21` & Gradle 9.8.2) và đặt `JAVA_HOME`.
 2. **Cài Android Command-Line Tools** (không bắt buộc cài Android Studio):
    - Đặt biến môi trường `ANDROID_HOME` (ví dụ `C:\Android\Sdk`).
    - Chạy `sdkmanager` để cài:
      ```bash
-     sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+     sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
      ```
-   *(Lưu ý: kiểm tra `compileSdkVersion` trong `android/variables.gradle` — hiện đang là `37` hoặc chỉnh khớp SDK đã cài).*
+   *(Lưu ý: khớp với `compileSdkVersion = 37` trong `android/variables.gradle`).*
 
 3. **Build Debug APK** (để cài test trên điện thoại):
    ```bash
@@ -97,7 +97,7 @@ Cấu hình release đã bật sẵn `minifyEnabled true`, `shrinkResources true
 1. Tạo ứng dụng mới trên Google Play Console với Package Name `com.hoka.annote`.
 2. Bật **Play App Signing** (mặc định của Google Play).
 3. Khai báo mục **App content**:
-   - **Data safety**: Khai báo ứng dụng lưu dữ liệu cục bộ trên thiết bị (SQLite + ảnh nội bộ), không thu thập hay chia sẻ dữ liệu người dùng lên máy chủ bên thứ ba (chỉ gọi Google Places nếu người dùng tìm kiếm địa điểm khi online).
+   - **Data safety**: Khai báo ứng dụng lưu dữ liệu cục bộ trên thiết bị (SQLite + ảnh nội bộ), không thu thập hay chia sẻ dữ liệu người dùng lên máy chủ bên thứ ba (chỉ tải bản đồ và lấy địa chỉ từ tọa độ qua Nominatim khi online).
    - **Permissions**: Giải thích quyền `CAMERA` (chụp ảnh quán/món) và `READ_MEDIA_IMAGES` (chọn ảnh từ thư viện).
 4. Upload `app-release.aab` vào **Internal testing** để test thực tế trên Android trước khi đưa ra **Production**.
 
@@ -120,9 +120,9 @@ Workflow trong [`.github/workflows/android-build.yml`](../.github/workflows/andr
 
 Dự án đã chuẩn bị sẵn khung `ios/App/` với:
 - Bundle Identifier: `com.hoka.annote`
-- Quyền Camera & Photo Library tiếng Việt + `ITSAppUsesNonExemptEncryption = false` + `LSApplicationQueriesSchemes` (`comgooglemaps`) + `UIUserInterfaceStyle = Dark` trong [`ios/App/App/Info.plist`](../ios/App/App/Info.plist).
+- Quyền Camera & Photo Library tiếng Việt + `ITSAppUsesNonExemptEncryption = false` + `LSApplicationQueriesSchemes` (`comgooglemaps`) + `UIUserInterfaceStyle = Light` trong [`ios/App/App/Info.plist`](../ios/App/App/Info.plist).
 - Apple Privacy Manifest bắt buộc trong [`ios/App/App/PrivacyInfo.xcprivacy`](../ios/App/App/PrivacyInfo.xcprivacy).
-- `AppIcon-512@2x.png` (1024×1024) và Dark `LaunchScreen.storyboard`.
+- `AppIcon-512@2x.png` (1024×1024) và `Splash.imageset` đồng bộ từ logo mới.
 
 ### Các bước build iOS trên macOS (hoặc Xcode Cloud / CI macOS)
 
