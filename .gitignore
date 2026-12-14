@@ -1,0 +1,39 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+.env
+
+# Mobile build outputs & signing secrets
+android/.gradle/
+android/build/
+android/app/build/
+android/keystore.properties
+android/app/google-services.json
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+ios/DerivedData/
+ios/App/Pods/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

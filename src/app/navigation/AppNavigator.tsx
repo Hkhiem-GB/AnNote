@@ -1,0 +1,373 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { App as CapacitorApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
+import { StatusBar, Style } from '@capacitor/status-bar';
+import { AnimatePresence } from 'motion/react';
+import { settingsRepository } from '../../database/repositories/settingsRepository';
+import { BackRegistryProvider } from '../../hooks/BackRegistryProvider';
+import { useBackRegistry } from '../../hooks/useBackRegistry';
+import { useJournalData } from '../../hooks/useJournalData';
+import type { RouteView, Tab } from '../../types';
+import type { ThemeMode } from '../../utils/constants';
+import { AddBottomSheet } from '../../components/layout/AddBottomSheet';
+import { BottomNav } from '../../components/layout/BottomNav';
+import { FoodBackdrop } from '../../components/layout/FoodBackdrop';
+import { SplashOverlay } from '../../components/layout/SplashOverlay';
+import { Toast, type ToastMessage } from '../../components/ui/Toast';
+import { DishDetailScreen } from '../../features/dishes/DishDetailScreen';
+import { DishFormScreen } from '../../features/dishes/DishFormScreen';
+import { GalleryScreen } from '../../features/gallery/GalleryScreen';
+import { HomeScreen } from '../../features/home/HomeScreen';
+import { MapScreen } from '../../features/map/MapScreen';
+import { PlaceDetailScreen } from '../../features/places/PlaceDetailScreen';
+import { PlaceFormScreen } from '../../features/places/PlaceFormScreen';
+import { SettingsScreen } from '../../features/settings/SettingsScreen';
+
+function getInitialTheme(): ThemeMode {
+  try {
+    const cached = window.localStorage.getItem('annote_theme');
+    if (cached === 'light' || cached === 'dark') {
+      return cached;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'light';
+}
+
+function applyThemeToDocument(mode: ThemeMode): void {
+  document.documentElement.setAttribute('data-theme', mode);
+  try {
+    window.localStorage.setItem('annote_theme', mode);
+  } catch {
+    // ignore
+  }
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', mode === 'light' ? '#F5F1EC' : '#141212');
+  }
+  if (Capacitor.isNativePlatform()) {
+    StatusBar.setStyle({ style: mode === 'light' ? Style.Light : Style.Dark }).catch(() => {});
+    StatusBar.setBackgroundColor({
+      color: mode === 'light' ? '#F5F1EC' : '#141212',
+    }).catch(() => {});
+  }
+}
+
+function NavigatorContent() {
+  const journal = useJournalData();
+  const backRegistry = useBackRegistry();
+
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+  const [minSplashDone, setMinSplashDone] = useState(false);
+  const [stack, setStack] = useState<RouteView[]>([{ name: 'tabs', tab: 'home' }]);
+  const [showAddSheet, setShowAddSheet] = useState(false);
+  const [refreshSignal, setRefreshSignal] = useState(0);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  const currentView = stack[stack.length - 1];
+  const activeTab: Tab = currentView.name === 'tabs' ? currentView.tab : 'home';
+  const showSplash = !minSplashDone || (!journal.isReady && !journal.error);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setMinSplashDone(true), 1650);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    applyThemeToDocument(theme);
+  }, [theme]);
+
+  useEffect(() => {
+    if (!journal.isReady) return;
+    let active = true;
+    settingsRepository
+      .get('theme')
+      .then((saved) => {
+        if (!active) return;
+        if (saved === 'light' || saved === 'dark') {
+          setTheme(saved);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [journal.isReady]);
+
+  const handleChangeTheme = useCallback(async (mode: ThemeMode) => {
+    setTheme(mode);
+    applyThemeToDocument(mode);
+    try {
+      await settingsRepository.set('theme', mode);
+    } catch {
+      // ignore persistence error
+    }
+  }, []);
+
+  const notify = useCallback((text: string, type: 'info' | 'success' | 'error' = 'info') => {
+    const id = Date.now();
+    setToast({ id, text, type });
+    window.setTimeout(() => {
+      setToast((prev) => (prev?.id === id ? null : prev));
+    }, 3200);
+  }, []);
+
+  const bumpData = useCallback(async () => {
+    await journal.refresh();
+    setRefreshSignal((n) => n + 1);
+  }, [journal]);
+
+  const pushView = useCallback((view: RouteView) => {
+    if (!Capacitor.isNativePlatform()) {
+      window.history.pushState({ annoteGuard: true }, '');
+    }
+    setStack((prev) => [...prev, view]);
+  }, []);
+
+  const replaceTopView = useCallback((view: RouteView) => {
+    setStack((prev) => [...prev.slice(0, -1), view]);
+  }, []);
+
+  const popView = useCallback(() => {
+    setStack((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
+  }, []);
+
+  const selectTab = useCallback((tab: Tab) => {
+    if (!Capacitor.isNativePlatform() && tab !== 'home') {
+      window.history.pushState({ annoteGuard: true }, '');
+    }
+    setStack([{ name: 'tabs', tab }]);
+  }, []);
+
+  // Unified system Back handler (works for Android 3-button, Android gestures, & Web/PWA swipe back)
+  const handleSystemBackRef = useRef<() => boolean>(() => false);
+  useEffect(() => {
+    handleSystemBackRef.current = () => {
+      if (backRegistry?.consumeTopOverlay()) {
+        return true;
+      }
+      if (showAddSheet) {
+        setShowAddSheet(false);
+        return true;
+      }
+      if (stack.length > 1) {
+        popView();
+        return true;
+      }
+      if (currentView.name === 'tabs' && currentView.tab !== 'home') {
+        selectTab('home');
+        return true;
+      }
+      return false;
+    };
+  }, [backRegistry, showAddSheet, stack.length, currentView, popView, selectTab]);
+
+  // Native Android back button & gesture listener (registered once, zero race conditions)
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let listenerHandle: { remove: () => Promise<void> } | null = null;
+    let disposed = false;
+
+    CapacitorApp.addListener('backButton', () => {
+      const handled = handleSystemBackRef.current();
+      if (!handled) {
+        void CapacitorApp.exitApp();
+      }
+    }).then((handle) => {
+      if (disposed) {
+        void handle.remove();
+      } else {
+        listenerHandle = handle;
+      }
+    });
+
+    return () => {
+      disposed = true;
+      void listenerHandle?.remove();
+    };
+  }, []);
+
+  // Web / PWA / Mobile Browser edge-swipe back support via popstate
+  useEffect(() => {
+    if (Capacitor.isNativePlatform()) return;
+
+    const onPopState = () => {
+      const handled = handleSystemBackRef.current();
+      if (handled) {
+        // Keep history guard active while still deeper than Home
+        window.history.pushState({ annoteGuard: true }, '');
+      }
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  return (
+    <main className="app-shell">
+      <FoodBackdrop />
+
+      <AnimatePresence>
+        {showSplash && <SplashOverlay key="splash" theme={theme} />}
+      </AnimatePresence>
+
+      {currentView.name === 'tabs' ? (
+        <>
+          <div className="app-content">
+            <AnimatePresence mode="wait">
+              {currentView.tab === 'home' && (
+                <HomeScreen
+                  key="home"
+                  theme={theme}
+                  journal={journal}
+                  onOpenPlace={(placeId) => pushView({ name: 'place-detail', placeId })}
+                  onCreatePlace={() => pushView({ name: 'place-create' })}
+                />
+              )}
+              {currentView.tab === 'map' && (
+                <MapScreen
+                  key="map"
+                  theme={theme}
+                  refreshSignal={refreshSignal}
+                  onOpenPlace={(placeId) => pushView({ name: 'place-detail', placeId })}
+                  onEditPlace={(placeId) => pushView({ name: 'place-edit', placeId })}
+                  onNotify={notify}
+                />
+              )}
+              {currentView.tab === 'gallery' && (
+                <GalleryScreen
+                  key="gallery"
+                  refreshSignal={refreshSignal}
+                  onOpenPlace={(placeId) => pushView({ name: 'place-detail', placeId })}
+                  onOpenDish={(dishId) => pushView({ name: 'dish-detail', dishId })}
+                />
+              )}
+              {currentView.tab === 'settings' && (
+                <SettingsScreen
+                  key="settings"
+                  theme={theme}
+                  onChangeTheme={handleChangeTheme}
+                  stats={journal.stats}
+                  onDataRestored={bumpData}
+                  onNotify={notify}
+                />
+              )}
+            </AnimatePresence>
+          </div>
+
+          <BottomNav
+            activeTab={activeTab}
+            onSelectTab={selectTab}
+            onOpenAdd={() => setShowAddSheet(true)}
+          />
+
+          <AddBottomSheet
+            isOpen={showAddSheet}
+            onClose={() => setShowAddSheet(false)}
+            onAddPlace={() => pushView({ name: 'place-create' })}
+            onAddDish={() => pushView({ name: 'dish-create' })}
+          />
+        </>
+      ) : (
+        <div className="sub-screen-host">
+          {currentView.name === 'place-create' && (
+            <PlaceFormScreen
+              theme={theme}
+              categories={journal.categories}
+              onBack={popView}
+              onSaved={async (savedId) => {
+                await bumpData();
+                notify('Đã lưu quán mới', 'success');
+                replaceTopView({ name: 'place-detail', placeId: savedId });
+              }}
+              onNotify={notify}
+            />
+          )}
+
+          {currentView.name === 'place-edit' && (
+            <PlaceFormScreen
+              placeId={currentView.placeId}
+              theme={theme}
+              categories={journal.categories}
+              onBack={popView}
+              onSaved={async () => {
+                await bumpData();
+                notify('Đã cập nhật quán', 'success');
+                popView();
+              }}
+              onNotify={notify}
+            />
+          )}
+
+          {currentView.name === 'place-detail' && (
+            <PlaceDetailScreen
+              placeId={currentView.placeId}
+              onBack={popView}
+              onEditPlace={(placeId) => pushView({ name: 'place-edit', placeId })}
+              onAddDish={(placeId) => pushView({ name: 'dish-create', placeId })}
+              onOpenDish={(dishId) => pushView({ name: 'dish-detail', dishId })}
+              onEditDish={(dishId) => pushView({ name: 'dish-edit', dishId })}
+              onDeleted={bumpData}
+              onDataChanged={bumpData}
+              onNotify={notify}
+            />
+          )}
+
+          {currentView.name === 'dish-create' && (
+            <DishFormScreen
+              initialPlaceId={currentView.placeId}
+              onBack={popView}
+              onCreatePlaceFirst={() => replaceTopView({ name: 'place-create' })}
+              onSaved={async (_dishId, placeId) => {
+                await bumpData();
+                notify('Đã lưu món ăn', 'success');
+                if (currentView.placeId) {
+                  popView();
+                } else {
+                  replaceTopView({ name: 'place-detail', placeId });
+                }
+              }}
+              onNotify={notify}
+            />
+          )}
+
+          {currentView.name === 'dish-edit' && (
+            <DishFormScreen
+              dishId={currentView.dishId}
+              onBack={popView}
+              onCreatePlaceFirst={() => replaceTopView({ name: 'place-create' })}
+              onSaved={async () => {
+                await bumpData();
+                notify('Đã cập nhật món ăn', 'success');
+                popView();
+              }}
+              onNotify={notify}
+            />
+          )}
+
+          {currentView.name === 'dish-detail' && (
+            <DishDetailScreen
+              dishId={currentView.dishId}
+              onBack={popView}
+              onEditDish={(dishId) => pushView({ name: 'dish-edit', dishId })}
+              onOpenPlace={(placeId) => pushView({ name: 'place-detail', placeId })}
+              onDeleted={bumpData}
+              onNotify={notify}
+            />
+          )}
+        </div>
+      )}
+
+      <Toast toast={toast} />
+    </main>
+  );
+}
+
+export function AppNavigator() {
+  return (
+    <BackRegistryProvider>
+      <NavigatorContent />
+    </BackRegistryProvider>
+  );
+}

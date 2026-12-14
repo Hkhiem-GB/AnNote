@@ -1,0 +1,117 @@
+﻿:root,
+[data-theme="light"] {
+  font-family: Inter, "Segoe UI", Roboto, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --red: #E61C39;
+  --red-soft: rgba(230, 28, 57, 0.10);
+  --cream: #1A1A1A;
+  --text: #1A1A1A;
+  --bg-outer: #EAE1D6;
+  --bg: #F5F1EC;
+  --bg-backdrop: linear-gradient(168deg, #FCF9F4 0%, #F4ECE1 52%, #EDE2D4 100%);
+  --orb-1: rgba(230, 28, 57, 0.11);
+  --orb-2: rgba(255, 179, 71, 0.18);
+  --orb-3: rgba(230, 126, 90, 0.10);
+  --pattern-ink: #8C4A3A;
+  --pattern-opacity: 0.065;
+  --surface: rgba(255, 255, 255, 0.90);
+  --surface-solid: #FFFFFF;
+  --surface-soft: rgba(26, 20, 18, 0.045);
+  --border: rgba(45, 30, 22, 0.09);
+  --muted: #6E6660;
+  --header-bg: rgba(252, 249, 244, 0.86);
+  --nav-bg: rgba(255, 252, 248, 0.93);
+  --nav-inactive: #7D756F;
+  --sheet-bg: #FFFFFF;
+  --sheet-option-bg: #F6F1EA;
+  --close-btn-bg: #EDE7DF;
+  --close-btn-text: #44403C;
+  --card-shadow: 0 8px 24px rgba(42, 30, 22, 0.065), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --toast-bg: rgba(255, 255, 255, 0.96);
+  --toast-text: #1A1A1A;
+  --app-max-width: 480px;
+
+  color: var(--text);
+  background: var(--bg-outer);
+}
+
+[data-theme="dark"] {
+  --red: #E61C39;
+  --red-soft: rgba(230, 28, 57, 0.15);
+  --cream: #F5F1EC;
+  --text: #F5F1EC;
+  --bg-outer: #0E0B0B;
+  --bg: #141212;
+  --bg-backdrop: linear-gradient(168deg, #1A1415 0%, #141112 52%, #1D1516 100%);
+  --orb-1: rgba(230, 28, 57, 0.19);
+  --orb-2: rgba(233, 175, 72, 0.10);
+  --orb-3: rgba(185, 21, 48, 0.12);
+  --pattern-ink: #F5DFD6;
+  --pattern-opacity: 0.055;
+  --surface: rgba(36, 30, 31, 0.88);
+  --surface-solid: #241E1F;
+  --surface-soft: rgba(255, 255, 255, 0.055);
+  --border: rgba(255, 245, 240, 0.09);
+  --muted: #A19793;
+  --header-bg: rgba(24, 19, 20, 0.86);
+  --nav-bg: rgba(26, 20, 21, 0.92);
+  --nav-inactive: #8D8380;
+  --sheet-bg: #231D1E;
+  --sheet-option-bg: #2F2728;
+  --close-btn-bg: #382F30;
+  --close-btn-text: #DCD6D0;
+  --card-shadow: 0 10px 26px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --toast-bg: rgba(36, 30, 31, 0.96);
+  --toast-text: #F5F1EC;
+
+  color: var(--text);
+  background: var(--bg-outer);
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+html {
+  background: var(--bg-outer);
+  overscroll-behavior: none;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100dvh;
+  background: var(--bg-outer);
+  color: var(--text);
+  overscroll-behavior-y: contain;
+}
+
+button {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+
+h1, h2, h3, p { margin: 0; }
+
+img { display: block; }
+
+::selection {
+  color: white;
+  background: var(--red);
+}
+
+::-webkit-scrollbar { width: 0; height: 0; }

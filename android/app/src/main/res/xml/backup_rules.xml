@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Exclude local SQLite & internal image cache from OS cloud auto-backup; app provides full ZIP backup/restore -->
+    <exclude domain="database" path="." />
+    <exclude domain="file" path="annote_images" />
+    <exclude domain="sharedpref" path="." />
+</full-backup-content>
