@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
@@ -9,19 +9,35 @@ import { useBackRegistry } from '../../hooks/useBackRegistry';
 import { useJournalData } from '../../hooks/useJournalData';
 import type { RouteView, Tab } from '../../types';
 import type { ThemeMode } from '../../utils/constants';
+import { LoadingView } from '../../components/common/StateViews';
 import { AddBottomSheet } from '../../components/layout/AddBottomSheet';
 import { BottomNav } from '../../components/layout/BottomNav';
 import { FoodBackdrop } from '../../components/layout/FoodBackdrop';
 import { SplashOverlay } from '../../components/layout/SplashOverlay';
 import { Toast, type ToastMessage } from '../../components/ui/Toast';
-import { DishDetailScreen } from '../../features/dishes/DishDetailScreen';
-import { DishFormScreen } from '../../features/dishes/DishFormScreen';
-import { GalleryScreen } from '../../features/gallery/GalleryScreen';
 import { HomeScreen } from '../../features/home/HomeScreen';
-import { MapScreen } from '../../features/map/MapScreen';
-import { PlaceDetailScreen } from '../../features/places/PlaceDetailScreen';
-import { PlaceFormScreen } from '../../features/places/PlaceFormScreen';
-import { SettingsScreen } from '../../features/settings/SettingsScreen';
+
+const MapScreen = lazy(() =>
+  import('../../features/map/MapScreen').then((m) => ({ default: m.MapScreen })),
+);
+const GalleryScreen = lazy(() =>
+  import('../../features/gallery/GalleryScreen').then((m) => ({ default: m.GalleryScreen })),
+);
+const SettingsScreen = lazy(() =>
+  import('../../features/settings/SettingsScreen').then((m) => ({ default: m.SettingsScreen })),
+);
+const PlaceFormScreen = lazy(() =>
+  import('../../features/places/PlaceFormScreen').then((m) => ({ default: m.PlaceFormScreen })),
+);
+const PlaceDetailScreen = lazy(() =>
+  import('../../features/places/PlaceDetailScreen').then((m) => ({ default: m.PlaceDetailScreen })),
+);
+const DishFormScreen = lazy(() =>
+  import('../../features/dishes/DishFormScreen').then((m) => ({ default: m.DishFormScreen })),
+);
+const DishDetailScreen = lazy(() =>
+  import('../../features/dishes/DishDetailScreen').then((m) => ({ default: m.DishDetailScreen })),
+);
 
 function getInitialTheme(): ThemeMode {
   try {
@@ -71,7 +87,7 @@ function NavigatorContent() {
   const showSplash = !maxSplashDone && (!minSplashDone || (!journal.isReady && !journal.error));
 
   useEffect(() => {
-    const minTimer = window.setTimeout(() => setMinSplashDone(true), 1650);
+    const minTimer = window.setTimeout(() => setMinSplashDone(true), 1450);
     const maxTimer = window.setTimeout(() => setMaxSplashDone(true), 3500);
     return () => {
       window.clearTimeout(minTimer);
@@ -231,32 +247,35 @@ function NavigatorContent() {
                 />
               )}
               {currentView.tab === 'map' && (
-                <MapScreen
-                  key="map"
-                  theme={theme}
-                  refreshSignal={refreshSignal}
-                  onOpenPlace={(placeId) => pushView({ name: 'place-detail', placeId })}
-                  onEditPlace={(placeId) => pushView({ name: 'place-edit', placeId })}
-                  onNotify={notify}
-                />
+                <Suspense key="map" fallback={<LoadingView message="Đang mở bản đồ..." />}>
+                  <MapScreen
+                    theme={theme}
+                    refreshSignal={refreshSignal}
+                    onOpenPlace={(placeId) => pushView({ name: 'place-detail', placeId })}
+                    onEditPlace={(placeId) => pushView({ name: 'place-edit', placeId })}
+                    onNotify={notify}
+                  />
+                </Suspense>
               )}
               {currentView.tab === 'gallery' && (
-                <GalleryScreen
-                  key="gallery"
-                  refreshSignal={refreshSignal}
-                  onOpenPlace={(placeId) => pushView({ name: 'place-detail', placeId })}
-                  onOpenDish={(dishId) => pushView({ name: 'dish-detail', dishId })}
-                />
+                <Suspense key="gallery" fallback={<LoadingView message="Đang mở thư viện..." />}>
+                  <GalleryScreen
+                    refreshSignal={refreshSignal}
+                    onOpenPlace={(placeId) => pushView({ name: 'place-detail', placeId })}
+                    onOpenDish={(dishId) => pushView({ name: 'dish-detail', dishId })}
+                  />
+                </Suspense>
               )}
               {currentView.tab === 'settings' && (
-                <SettingsScreen
-                  key="settings"
-                  theme={theme}
-                  onChangeTheme={handleChangeTheme}
-                  stats={journal.stats}
-                  onDataRestored={bumpData}
-                  onNotify={notify}
-                />
+                <Suspense key="settings" fallback={<LoadingView message="Đang mở cài đặt..." />}>
+                  <SettingsScreen
+                    theme={theme}
+                    onChangeTheme={handleChangeTheme}
+                    stats={journal.stats}
+                    onDataRestored={bumpData}
+                    onNotify={notify}
+                  />
+                </Suspense>
               )}
             </AnimatePresence>
           </div>
@@ -276,91 +295,93 @@ function NavigatorContent() {
         </>
       ) : (
         <div className="sub-screen-host">
-          {currentView.name === 'place-create' && (
-            <PlaceFormScreen
-              theme={theme}
-              categories={journal.categories}
-              onBack={popView}
-              onSaved={async (savedId) => {
-                await bumpData();
-                notify('Đã lưu quán mới', 'success');
-                replaceTopView({ name: 'place-detail', placeId: savedId });
-              }}
-              onNotify={notify}
-            />
-          )}
+          <Suspense fallback={<LoadingView message="Đang tải màn hình..." />}>
+            {currentView.name === 'place-create' && (
+              <PlaceFormScreen
+                theme={theme}
+                categories={journal.categories}
+                onBack={popView}
+                onSaved={async (savedId) => {
+                  await bumpData();
+                  notify('Đã lưu quán mới', 'success');
+                  replaceTopView({ name: 'place-detail', placeId: savedId });
+                }}
+                onNotify={notify}
+              />
+            )}
 
-          {currentView.name === 'place-edit' && (
-            <PlaceFormScreen
-              placeId={currentView.placeId}
-              theme={theme}
-              categories={journal.categories}
-              onBack={popView}
-              onSaved={async () => {
-                await bumpData();
-                notify('Đã cập nhật quán', 'success');
-                popView();
-              }}
-              onNotify={notify}
-            />
-          )}
-
-          {currentView.name === 'place-detail' && (
-            <PlaceDetailScreen
-              placeId={currentView.placeId}
-              onBack={popView}
-              onEditPlace={(placeId) => pushView({ name: 'place-edit', placeId })}
-              onAddDish={(placeId) => pushView({ name: 'dish-create', placeId })}
-              onOpenDish={(dishId) => pushView({ name: 'dish-detail', dishId })}
-              onEditDish={(dishId) => pushView({ name: 'dish-edit', dishId })}
-              onDeleted={bumpData}
-              onDataChanged={bumpData}
-              onNotify={notify}
-            />
-          )}
-
-          {currentView.name === 'dish-create' && (
-            <DishFormScreen
-              initialPlaceId={currentView.placeId}
-              onBack={popView}
-              onCreatePlaceFirst={() => replaceTopView({ name: 'place-create' })}
-              onSaved={async (_dishId, placeId) => {
-                await bumpData();
-                notify('Đã lưu món ăn', 'success');
-                if (currentView.placeId) {
+            {currentView.name === 'place-edit' && (
+              <PlaceFormScreen
+                placeId={currentView.placeId}
+                theme={theme}
+                categories={journal.categories}
+                onBack={popView}
+                onSaved={async () => {
+                  await bumpData();
+                  notify('Đã cập nhật quán', 'success');
                   popView();
-                } else {
-                  replaceTopView({ name: 'place-detail', placeId });
-                }
-              }}
-              onNotify={notify}
-            />
-          )}
+                }}
+                onNotify={notify}
+              />
+            )}
 
-          {currentView.name === 'dish-edit' && (
-            <DishFormScreen
-              dishId={currentView.dishId}
-              onBack={popView}
-              onCreatePlaceFirst={() => replaceTopView({ name: 'place-create' })}
-              onSaved={async () => {
-                await bumpData();
-                notify('Đã cập nhật món ăn', 'success');
-                popView();
-              }}
-              onNotify={notify}
-            />
-          )}
+            {currentView.name === 'place-detail' && (
+              <PlaceDetailScreen
+                placeId={currentView.placeId}
+                onBack={popView}
+                onEditPlace={(placeId) => pushView({ name: 'place-edit', placeId })}
+                onAddDish={(placeId) => pushView({ name: 'dish-create', placeId })}
+                onOpenDish={(dishId) => pushView({ name: 'dish-detail', dishId })}
+                onEditDish={(dishId) => pushView({ name: 'dish-edit', dishId })}
+                onDeleted={bumpData}
+                onDataChanged={bumpData}
+                onNotify={notify}
+              />
+            )}
 
-          {currentView.name === 'dish-detail' && (
-            <DishDetailScreen
-              dishId={currentView.dishId}
-              onBack={popView}
-              onEditDish={(dishId) => pushView({ name: 'dish-edit', dishId })}
-              onOpenPlace={(placeId) => pushView({ name: 'place-detail', placeId })}
-              onDeleted={bumpData}
-              onNotify={notify}
-            />
-          )}
+            {currentView.name === 'dish-create' && (
+              <DishFormScreen
+                initialPlaceId={currentView.placeId}
+                onBack={popView}
+                onCreatePlaceFirst={() => replaceTopView({ name: 'place-create' })}
+                onSaved={async (_dishId, placeId) => {
+                  await bumpData();
+                  notify('Đã lưu món ăn', 'success');
+                  if (currentView.placeId) {
+                    popView();
+                  } else {
+                    replaceTopView({ name: 'place-detail', placeId });
+                  }
+                }}
+                onNotify={notify}
+              />
+            )}
+
+            {currentView.name === 'dish-edit' && (
+              <DishFormScreen
+                dishId={currentView.dishId}
+                onBack={popView}
+                onCreatePlaceFirst={() => replaceTopView({ name: 'place-create' })}
+                onSaved={async () => {
+                  await bumpData();
+                  notify('Đã cập nhật món ăn', 'success');
+                  popView();
+                }}
+                onNotify={notify}
+              />
+            )}
+
+            {currentView.name === 'dish-detail' && (
+              <DishDetailScreen
+                dishId={currentView.dishId}
+                onBack={popView}
+                onEditDish={(dishId) => pushView({ name: 'dish-edit', dishId })}
+                onOpenPlace={(placeId) => pushView({ name: 'place-detail', placeId })}
+                onDeleted={bumpData}
+                onNotify={notify}
+              />
+            )}
+          </Suspense>
         </div>
       )}
 

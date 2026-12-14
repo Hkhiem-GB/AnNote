@@ -6,5 +6,20 @@ export default defineConfig({
   plugins: [react()],
   build: {
     target: ['es2020', 'chrome87', 'safari14'],
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          if (id.includes('leaflet')) return 'vendor-maps';
+          if (id.includes('jszip')) return 'vendor-zip';
+          if (id.includes('motion') || id.includes('framer-motion')) return 'vendor-motion';
+          if (id.includes('lucide-react')) return 'vendor-icons';
+          if (id.includes('react-dom') || id.includes('/react/') || id.includes('\\react\\')) {
+            return 'vendor-react';
+          }
+          return undefined;
+        },
+      },
+    },
   },
 });

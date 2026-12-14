@@ -7,6 +7,27 @@
     <meta name="theme-color" content="#F5F1EC" />
     <meta name="description" content="ĂnNote - Sổ Tay Ẩm Thực." />
     <title>ĂnNote - Sổ tay ẩm thực</title>
+    <style>
+      html, body, #root {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background-color: #F5F1EC;
+      }
+      html[data-theme="dark"], html[data-theme="dark"] body, html[data-theme="dark"] #root {
+        background-color: #141212;
+      }
+    </style>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('annote_theme') === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

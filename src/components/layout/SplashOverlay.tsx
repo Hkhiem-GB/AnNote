@@ -5,6 +5,8 @@ interface SplashOverlayProps {
   theme: ThemeMode;
 }
 
+const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const;
+
 export function SplashOverlay({ theme }: SplashOverlayProps) {
   const anColor = theme === 'light' ? '#111216' : '#FFFFFF';
 
@@ -13,27 +15,27 @@ export function SplashOverlay({ theme }: SplashOverlayProps) {
       className="splash-overlay"
       initial={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.38, ease: 'easeOut' }}
+      transition={{ duration: 0.32, ease: 'easeOut' }}
       aria-label="Đang khởi động ĂnNote"
     >
       <motion.div
         className="splash-glow"
-        initial={{ scale: 0.55, opacity: 0 }}
-        animate={{ scale: [0.82, 1.14, 1], opacity: [0.3, 0.9, 0.65] }}
-        transition={{ duration: 1.4, ease: 'easeOut' }}
+        initial={{ scale: 0.8, opacity: 0.25 }}
+        animate={{ scale: 1.04, opacity: 0.85 }}
+        transition={{ duration: 0.9, ease: SMOOTH_EASE }}
         aria-hidden="true"
       />
 
       <div className="splash-center">
         <div className="splash-brand-lockup" role="img" aria-label="ĂnNote - Sổ Tay Ẩm Thực">
-          {/* Pure vector animated Pin-Notebook Logo (no static raster image) */}
+          {/* Pure vector animated Pin-Notebook Logo (compositor-accelerated transforms) */}
           <motion.svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 220 260"
             className="splash-pin-svg"
-            initial={{ opacity: 0, y: -26, scale: 0.72 }}
+            initial={{ opacity: 0, y: 14, scale: 0.88 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.04 }}
+            transition={{ duration: 0.46, ease: SMOOTH_EASE }}
           >
             <defs>
               <linearGradient id="splashPinBodyGrad" x1="0.15" y1="0.05" x2="0.88" y2="0.95">
@@ -70,9 +72,10 @@ export function SplashOverlay({ theme }: SplashOverlayProps) {
             <motion.path
               d="M134 26 C142 62 162 84 192 86 C167 74 152 54 134 26 Z"
               fill="url(#splashCornerCurl)"
-              initial={{ opacity: 0, scale: 0.7 }}
+              style={{ transformOrigin: '134px 26px' }}
+              initial={{ opacity: 0, scale: 0.85 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.35, delay: 0.16, ease: 'easeOut' }}
+              transition={{ duration: 0.34, delay: 0.08, ease: SMOOTH_EASE }}
             />
 
             {/* Gold Bookmark Ribbon */}
@@ -82,15 +85,15 @@ export function SplashOverlay({ theme }: SplashOverlayProps) {
               style={{ transformOrigin: '108px 12px' }}
               initial={{ scaleY: 0, opacity: 0 }}
               animate={{ scaleY: 1, opacity: 1 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.18 }}
+              transition={{ duration: 0.36, delay: 0.1, ease: SMOOTH_EASE }}
             />
 
             {/* Left Fork forming left leg of "A" */}
             <motion.g
               fill="#FFFFFF"
-              initial={{ opacity: 0, x: -8, y: 8 }}
+              initial={{ opacity: 0, x: -6, y: 6 }}
               animate={{ opacity: 1, x: 0, y: 0 }}
-              transition={{ duration: 0.36, delay: 0.26, ease: 'easeOut' }}
+              transition={{ duration: 0.36, delay: 0.14, ease: SMOOTH_EASE }}
             >
               <rect x="75" y="70" width="4.5" height="27" rx="2.2" transform="rotate(14 77 83)" />
               <rect x="82.5" y="71.5" width="4.5" height="27" rx="2.2" transform="rotate(14 84 85)" />
@@ -102,31 +105,34 @@ export function SplashOverlay({ theme }: SplashOverlayProps) {
             {/* Right Spoon forming right leg of "A" */}
             <motion.g
               fill="#FFFFFF"
-              initial={{ opacity: 0, x: 8, y: 8 }}
+              initial={{ opacity: 0, x: 6, y: 6 }}
               animate={{ opacity: 1, x: 0, y: 0 }}
-              transition={{ duration: 0.36, delay: 0.32, ease: 'easeOut' }}
+              transition={{ duration: 0.36, delay: 0.18, ease: SMOOTH_EASE }}
             >
               <ellipse cx="127" cy="94" rx="14.5" ry="21" transform="rotate(-14 127 94)" />
               <path d="M126 114 L138 156 C139.5 161 136 164 131.5 164 C127 164 124 160 123 155 L117 116 Z" />
             </motion.g>
 
             {/* Horizontal Bar completing stylized "A" */}
-            <motion.path
-              d="M84 134 L126 134"
-              stroke="#FFFFFF"
-              strokeWidth="9.5"
-              strokeLinecap="round"
-              initial={{ pathLength: 0, opacity: 0 }}
-              animate={{ pathLength: 1, opacity: 1 }}
-              transition={{ duration: 0.32, delay: 0.42, ease: 'easeOut' }}
+            <motion.rect
+              x="79.25"
+              y="129.25"
+              width="51.5"
+              height="9.5"
+              rx="4.75"
+              fill="#FFFFFF"
+              style={{ transformOrigin: '105px 134px' }}
+              initial={{ scaleX: 0, opacity: 0 }}
+              animate={{ scaleX: 1, opacity: 1 }}
+              transition={{ duration: 0.32, delay: 0.24, ease: SMOOTH_EASE }}
             />
 
             {/* 4 Notebook Ruled Lines */}
             {[
-              { y: 179, x1: 68, x2: 146, d: 0.46 },
-              { y: 191, x1: 72, x2: 142, d: 0.52 },
-              { y: 203, x1: 80, x2: 134, d: 0.58 },
-              { y: 215, x1: 90, x2: 124, d: 0.64 },
+              { y: 179, x1: 68, x2: 146, d: 0.28 },
+              { y: 191, x1: 72, x2: 142, d: 0.33 },
+              { y: 203, x1: 80, x2: 134, d: 0.38 },
+              { y: 215, x1: 90, x2: 124, d: 0.43 },
             ].map((line) => (
               <motion.line
                 key={line.y}
@@ -137,9 +143,10 @@ export function SplashOverlay({ theme }: SplashOverlayProps) {
                 stroke="rgba(165, 22, 16, 0.45)"
                 strokeWidth="2.5"
                 strokeLinecap="round"
-                initial={{ pathLength: 0, opacity: 0 }}
-                animate={{ pathLength: 1, opacity: 1 }}
-                transition={{ duration: 0.28, delay: line.d, ease: 'easeOut' }}
+                style={{ transformOrigin: `${line.x1}px ${line.y}px` }}
+                initial={{ scaleX: 0, opacity: 0 }}
+                animate={{ scaleX: 1, opacity: 1 }}
+                transition={{ duration: 0.28, delay: line.d, ease: SMOOTH_EASE }}
               />
             ))}
           </motion.svg>
@@ -147,9 +154,9 @@ export function SplashOverlay({ theme }: SplashOverlayProps) {
           {/* Animated Wordmark + Aligned Subtitle */}
           <motion.div
             className="splash-wordmark-col"
-            initial={{ opacity: 0, x: -14 }}
+            initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.42, delay: 0.28, ease: 'easeOut' }}
+            transition={{ duration: 0.44, delay: 0.14, ease: SMOOTH_EASE }}
           >
             <div className="splash-wordmark-title">
               <span style={{ color: anColor }}>Ăn</span>
@@ -157,9 +164,9 @@ export function SplashOverlay({ theme }: SplashOverlayProps) {
             </div>
             <motion.div
               className="splash-wordmark-sub"
-              initial={{ opacity: 0, y: 6 }}
+              initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.38, delay: 0.48 }}
+              transition={{ duration: 0.36, delay: 0.28, ease: SMOOTH_EASE }}
             >
               <span>Sổ</span>
               <span>Tay</span>
@@ -173,15 +180,15 @@ export function SplashOverlay({ theme }: SplashOverlayProps) {
           className="splash-accent-bar"
           initial={{ scaleX: 0, opacity: 0 }}
           animate={{ scaleX: 1, opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.55, ease: 'easeOut' }}
+          transition={{ duration: 0.42, delay: 0.34, ease: SMOOTH_EASE }}
           aria-hidden="true"
         />
 
         <motion.p
           className="splash-slogan"
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.42, delay: 0.68 }}
+          transition={{ duration: 0.38, delay: 0.44, ease: SMOOTH_EASE }}
         >
           {APP_INFO.slogan}
         </motion.p>
@@ -191,7 +198,7 @@ export function SplashOverlay({ theme }: SplashOverlayProps) {
         className="splash-dots"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 0.8 }}
+        transition={{ duration: 0.3, delay: 0.55 }}
         aria-hidden="true"
       >
         <span />

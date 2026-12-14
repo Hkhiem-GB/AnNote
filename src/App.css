@@ -97,27 +97,32 @@
 .splash-overlay {
   position: fixed;
   z-index: 120;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(100%, var(--app-max-width));
+  inset: 0;
+  width: 100%;
   background: var(--bg-backdrop);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 28px;
+  will-change: opacity;
 }
 
 .splash-glow {
   position: absolute;
-  width: 290px;
-  height: 290px;
+  width: 310px;
+  height: 310px;
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(230, 28, 57, 0.22) 0%, transparent 70%);
-  filter: blur(26px);
+  background: radial-gradient(
+    circle,
+    rgba(230, 28, 57, 0.18) 0%,
+    rgba(230, 28, 57, 0.08) 38%,
+    rgba(230, 28, 57, 0.02) 60%,
+    transparent 74%
+  );
   pointer-events: none;
+  will-change: transform, opacity;
+  transform: translateZ(0);
 }
 
 .splash-center {
@@ -138,13 +143,14 @@
   width: clamp(66px, 18vw, 82px);
   height: auto;
   flex-shrink: 0;
-  filter: drop-shadow(0 10px 18px rgba(230, 28, 57, 0.22));
+  will-change: transform, opacity;
 }
 
 .splash-wordmark-col {
   display: inline-flex;
   flex-direction: column;
   align-items: stretch;
+  will-change: transform, opacity;
 }
 
 .splash-wordmark-title {
@@ -167,6 +173,7 @@
   font-weight: 500;
   color: var(--muted);
   white-space: nowrap;
+  will-change: transform, opacity;
 }
 
 .splash-accent-bar {
@@ -176,6 +183,7 @@
   border-radius: 999px;
   background: linear-gradient(90deg, transparent, var(--red), transparent);
   transform-origin: center;
+  will-change: transform, opacity;
 }
 
 .splash-slogan {
@@ -185,6 +193,7 @@
   letter-spacing: 0.8px;
   color: var(--muted);
   text-align: center;
+  will-change: transform, opacity;
 }
 
 .splash-dots {
