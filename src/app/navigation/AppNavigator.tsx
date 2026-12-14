@@ -60,6 +60,7 @@ function NavigatorContent() {
 
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [minSplashDone, setMinSplashDone] = useState(false);
+  const [maxSplashDone, setMaxSplashDone] = useState(false);
   const [stack, setStack] = useState<RouteView[]>([{ name: 'tabs', tab: 'home' }]);
   const [showAddSheet, setShowAddSheet] = useState(false);
   const [refreshSignal, setRefreshSignal] = useState(0);
@@ -67,11 +68,15 @@ function NavigatorContent() {
 
   const currentView = stack[stack.length - 1];
   const activeTab: Tab = currentView.name === 'tabs' ? currentView.tab : 'home';
-  const showSplash = !minSplashDone || (!journal.isReady && !journal.error);
+  const showSplash = !maxSplashDone && (!minSplashDone || (!journal.isReady && !journal.error));
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setMinSplashDone(true), 1650);
-    return () => window.clearTimeout(timer);
+    const minTimer = window.setTimeout(() => setMinSplashDone(true), 1650);
+    const maxTimer = window.setTimeout(() => setMaxSplashDone(true), 3500);
+    return () => {
+      window.clearTimeout(minTimer);
+      window.clearTimeout(maxTimer);
+    };
   }, []);
 
   useEffect(() => {

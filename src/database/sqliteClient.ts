@@ -1,6 +1,5 @@
 import { Capacitor } from '@capacitor/core';
 import { CapacitorSQLite, SQLiteConnection, type SQLiteDBConnection } from '@capacitor-community/sqlite';
-import { defineCustomElements as jeepSqliteDefine } from 'jeep-sqlite/loader';
 import { APP_INFO } from '../utils/constants';
 import { DATABASE_MIGRATIONS, LATEST_DB_VERSION } from './migrations';
 
@@ -19,7 +18,15 @@ class SqliteClient {
     if (this.initialized && this.db) return;
     if (this.initPromise) return this.initPromise;
 
-    this.initPromise = this.performInit();
+    this.initPromise = Promise.race([
+      this.performInit(),
+      new Promise<never>((_, reject) =>
+        window.setTimeout(
+          () => reject(new Error('Khởi tạo cơ sở dữ liệu SQLite quá thời gian chờ.')),
+          10000
+        )
+      ),
+    ]);
     try {
       await this.initPromise;
     } catch (error) {
@@ -32,6 +39,7 @@ class SqliteClient {
     const platform = Capacitor.getPlatform();
 
     if (platform === 'web') {
+      const { defineCustomElements: jeepSqliteDefine } = await import('jeep-sqlite/loader');
       jeepSqliteDefine(window);
       if (!document.querySelector('jeep-sqlite')) {
         const jeepEl = document.createElement('jeep-sqlite');
