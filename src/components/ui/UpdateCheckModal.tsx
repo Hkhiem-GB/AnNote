@@ -191,17 +191,17 @@ export function UpdateCheckModal({ state, onRetry, onClose }: UpdateCheckModalPr
             {state.phase === 'checking' && (
               <div className="update-modal-body">
                 <CulinaryCheckingIllustration />
-                <h3 id="update-modal-title">Đang dọn bàn cập nhật...</h3>
-                <p>Đang kiểm tra kết nối mạng và phiên bản mới nhất của ĂnNote.</p>
+                <h3 id="update-modal-title">Đang kiểm tra phiên bản...</h3>
+                <p>Đang kiểm tra kết nối mạng và tìm bản cập nhật mới cho ĂnNote.</p>
               </div>
             )}
 
             {state.phase === 'result' && state.result.status === 'offline' && (
               <div className="update-modal-body">
                 <CulinaryOfflineIllustration />
-                <h3 id="update-modal-title">Bếp đang ngoại tuyến!</h3>
+                <h3 id="update-modal-title">Chưa có kết nối mạng</h3>
                 <p>
-                  Thiết bị chưa kết nối Internet nên chưa kiểm tra được bản mới. Dữ liệu quán ăn và món ngon của bạn vẫn dùng bình thường khi offline.
+                  Thiết bị hiện chưa kết nối Internet nên chưa thể kiểm tra bản cập nhật mới. Quán ăn, món ngon và ảnh của bạn vẫn sử dụng bình thường khi không có mạng.
                 </p>
                 <div className="dialog-actions mt-14">
                   <button type="button" className="btn-secondary" onClick={onClose}>
@@ -218,7 +218,7 @@ export function UpdateCheckModal({ state, onRetry, onClose }: UpdateCheckModalPr
             {state.phase === 'result' && state.result.status === 'update-available' && (
               <div className="update-modal-body">
                 <CulinarySuccessIllustration isUpdate />
-                <h3 id="update-modal-title">Đã có món mới — {state.result.releaseName}</h3>
+                <h3 id="update-modal-title">Đã có phiên bản mới — {state.result.releaseName}</h3>
                 <div className="update-version-pill-row">
                   <span className="ver-chip old">v{state.result.currentVersion}</span>
                   <span className="ver-arrow">→</span>
@@ -227,7 +227,7 @@ export function UpdateCheckModal({ state, onRetry, onClose }: UpdateCheckModalPr
                 {state.result.notes ? (
                   <div className="update-notes-box">{state.result.notes}</div>
                 ) : (
-                  <p>Phiên bản mới đã sẵn sàng để tải và cài đặt đè trực tiếp không mất dữ liệu.</p>
+                  <p>Phiên bản mới đã sẵn sàng để tải về và cập nhật trực tiếp mà vẫn giữ nguyên dữ liệu của bạn.</p>
                 )}
                 <div className="dialog-actions mt-14">
                   <button type="button" className="btn-secondary" onClick={onClose}>
@@ -255,7 +255,7 @@ export function UpdateCheckModal({ state, onRetry, onClose }: UpdateCheckModalPr
                 <CulinarySuccessIllustration isUpdate={false} />
                 <h3 id="update-modal-title">Bạn đang dùng bản mới nhất</h3>
                 <p>
-                  ĂnNote <strong>v{state.result.currentVersion}</strong> đã được cập nhật đầy đủ và sẵn sàng cùng bạn khám phá ẩm thực.
+                  ĂnNote phiên bản <strong>{state.result.currentVersion}</strong> đã được cập nhật đầy đủ và sẵn sàng đồng hành cùng bạn.
                 </p>
                 <div className="dialog-actions single mt-14">
                   <button type="button" className="btn-primary full" onClick={onClose}>
@@ -278,7 +278,7 @@ export function UpdateCheckModal({ state, onRetry, onClose }: UpdateCheckModalPr
                     onClick={() => openUpdateDownload(GITHUB_RELEASES_PAGE_URL)}
                   >
                     <ExternalLink size={15} />
-                    <span>Trang tải</span>
+                    <span>Xem bản phát hành</span>
                   </button>
                   <button type="button" className="btn-primary" onClick={onRetry}>
                     <RefreshCw size={15} />

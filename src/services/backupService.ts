@@ -267,18 +267,18 @@ export const backupService = {
     const databaseFile = zip.file('database.json');
 
     if (!manifestFile || !databaseFile) {
-      throw new Error('File ZIP không đúng định dạng sao lưu ĂnNote (thiếu manifest.json hoặc database.json).');
+      throw new Error('Tệp sao lưu không đúng định dạng của ĂnNote.');
     }
 
     let manifest: BackupManifest;
     try {
       manifest = JSON.parse(await manifestFile.async('string')) as BackupManifest;
     } catch {
-      throw new Error('Không thể đọc manifest.json trong file sao lưu.');
+      throw new Error('Không thể đọc thông tin từ tệp sao lưu.');
     }
 
     if (manifest.appId !== APP_INFO.appId) {
-      throw new Error('File sao lưu này không thuộc ứng dụng ĂnNote.');
+      throw new Error('Tệp sao lưu này không thuộc ứng dụng ĂnNote.');
     }
 
     if (
@@ -286,7 +286,7 @@ export const backupService = {
       manifest.backupFormatVersion > APP_INFO.backupFormatVersion
     ) {
       throw new Error(
-        `Phiên bản sao lưu (${String(manifest.backupFormatVersion)}) không tương thích với phiên bản ứng dụng hiện tại.`
+        `Bản sao lưu (định dạng ${String(manifest.backupFormatVersion)}) không tương thích với phiên bản ứng dụng hiện tại.`
       );
     }
 
@@ -294,11 +294,11 @@ export const backupService = {
     try {
       dump = JSON.parse(await databaseFile.async('string'));
     } catch {
-      throw new Error('Không thể đọc dữ liệu database.json trong file sao lưu.');
+      throw new Error('Không thể đọc nội dung dữ liệu trong tệp sao lưu.');
     }
 
     if (!validateDatabaseDump(dump)) {
-      throw new Error('Cấu trúc dữ liệu trong file sao lưu bị lỗi hoặc không đầy đủ.');
+      throw new Error('Dữ liệu trong tệp sao lưu bị lỗi hoặc không đầy đủ.');
     }
 
     const referencedPaths = collectReferencedImagePaths(dump);
@@ -322,23 +322,23 @@ export const backupService = {
     const manifestFile = zip.file('manifest.json');
     const databaseFile = zip.file('database.json');
     if (!manifestFile || !databaseFile) {
-      throw new Error('File ZIP không hợp lệ (thiếu manifest.json hoặc database.json).');
+      throw new Error('Tệp sao lưu không hợp lệ hoặc bị hỏng.');
     }
 
     const manifest = JSON.parse(await manifestFile.async('string')) as BackupManifest;
     if (manifest.appId !== APP_INFO.appId) {
-      throw new Error('File sao lưu không thuộc ĂnNote.');
+      throw new Error('Tệp sao lưu không thuộc ứng dụng ĂnNote.');
     }
     if (
       typeof manifest.backupFormatVersion !== 'number' ||
       manifest.backupFormatVersion > APP_INFO.backupFormatVersion
     ) {
-      throw new Error('Phiên bản sao lưu không được hỗ trợ.');
+      throw new Error('Phiên bản bản sao lưu không được hỗ trợ.');
     }
 
     const rawDump: unknown = JSON.parse(await databaseFile.async('string'));
     if (!validateDatabaseDump(rawDump)) {
-      throw new Error('Dữ liệu database.json trong file sao lưu không hợp lệ.');
+      throw new Error('Dữ liệu trong tệp sao lưu không hợp lệ.');
     }
     const dump = rawDump;
 

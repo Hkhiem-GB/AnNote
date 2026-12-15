@@ -62,3 +62,38 @@ export function parseCoordinate(value: string): number | null {
   const num = Number(trimmed);
   return Number.isFinite(num) ? num : null;
 }
+
+function normalizeVietnameseLower(text: string): string {
+  return text.normalize('NFC').toLocaleLowerCase('vi-VN').replace(/\s+/g, ' ').trim();
+}
+
+function stripVietnameseTones(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'd')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function matchesVietnameseQuery(
+  candidates: Array<string | null | undefined>,
+  rawQuery: string
+): boolean {
+  const queryLower = normalizeVietnameseLower(rawQuery);
+  if (!queryLower) return true;
+  const queryNoTone = stripVietnameseTones(queryLower);
+  const queryHasTones = queryLower !== queryNoTone;
+
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    const targetLower = normalizeVietnameseLower(candidate);
+    if (targetLower.includes(queryLower)) return true;
+    if (!queryHasTones && stripVietnameseTones(targetLower).includes(queryNoTone)) {
+      return true;
+    }
+  }
+  return false;
+}

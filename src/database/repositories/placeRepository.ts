@@ -1,4 +1,5 @@
 import { sqliteClient } from '../sqliteClient';
+import { matchesVietnameseQuery } from '../../utils/format';
 import type { Category, JournalStats, Place, PlaceFormInput, PlacePhoto } from '../../types';
 
 interface RawPlaceRow {
@@ -143,15 +144,6 @@ export const placeRepository = {
       conditions.push('p.latitude IS NOT NULL AND p.longitude IS NOT NULL');
     }
 
-    if (filters.search && filters.search.trim().length > 0) {
-      const q = `%${filters.search.trim()}%`;
-      conditions.push(
-        `(p.name LIKE ? OR COALESCE(p.address, '') LIKE ? OR COALESCE(p.notes, '') LIKE ?
-          OR EXISTS (SELECT 1 FROM dishes d WHERE d.place_id = p.id AND d.name LIKE ?))`
-      );
-      params.push(q, q, q, q);
-    }
-
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const rows = await sqliteClient.query<RawPlaceRow>(
@@ -164,7 +156,36 @@ export const placeRepository = {
       params
     );
 
-    return hydratePlaces(rows);
+    const searchQuery = filters.search?.trim() ?? '';
+    if (!searchQuery) {
+      return hydratePlaces(rows);
+    }
+
+    if (rows.length === 0) {
+      return [];
+    }
+
+    const placeIds = rows.map((r) => r.id);
+    const placeholders = placeIds.map(() => '?').join(',');
+    const dishRows = await sqliteClient.query<{ place_id: number; name: string }>(
+      `SELECT place_id, name FROM dishes WHERE place_id IN (${placeholders})`,
+      placeIds
+    );
+    const dishesByPlace = new Map<number, string[]>();
+    for (const dish of dishRows) {
+      const list = dishesByPlace.get(dish.place_id) ?? [];
+      list.push(dish.name);
+      dishesByPlace.set(dish.place_id, list);
+    }
+
+    const filteredRows = rows.filter((row) =>
+      matchesVietnameseQuery(
+        [row.name, row.address, row.notes, ...(dishesByPlace.get(row.id) ?? [])],
+        searchQuery
+      )
+    );
+
+    return hydratePlaces(filteredRows);
   },
 
   async getById(id: number): Promise<Place | null> {

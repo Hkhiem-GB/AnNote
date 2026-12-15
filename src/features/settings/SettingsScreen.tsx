@@ -70,11 +70,11 @@ export function SettingsScreen({
       const removed = await imageService.cleanupOrphanedImages(refs);
       await loadDiagnostics();
       onNotify(
-        removed > 0 ? `Đã dọn ${removed} file ảnh thừa.` : 'Không có file ảnh thừa.',
+        removed > 0 ? `Đã dọn dẹp ${removed} ảnh dư thừa.` : 'Không có ảnh dư thừa nào cần dọn.',
         'success'
       );
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Không thể dọn bộ nhớ ảnh', 'error');
+      onNotify(err instanceof Error ? err.message : 'Không thể dọn dẹp bộ nhớ lúc này.', 'error');
     } finally {
       setIsCleaning(false);
     }
@@ -163,11 +163,11 @@ export function SettingsScreen({
           </div>
           <div className="mini-stat">
             <strong>{storageInfo.fileCount}</strong>
-            <span>File ảnh</span>
+            <span>Ảnh đã lưu</span>
           </div>
           <div className="mini-stat">
             <strong>{formatBytes(storageInfo.totalBytes)}</strong>
-            <span>Dung lượng ảnh</span>
+            <span>Dung lượng</span>
           </div>
         </div>
 

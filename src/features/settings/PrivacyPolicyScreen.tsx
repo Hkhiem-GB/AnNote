@@ -9,28 +9,28 @@ interface PrivacyPolicyScreenProps {
 const PRIVACY_SECTIONS = [
   {
     icon: HardDrive,
-    title: '1. Dữ liệu lưu hoàn toàn trên thiết bị',
-    body: 'Tất cả danh sách quán ăn, món ăn, giá tiền, đánh giá, ghi chú và hình ảnh được lưu cục bộ trong SQLite và thư mục nội bộ của ứng dụng trên điện thoại của bạn. ĂnNote hoạt động offline-first và không đồng bộ lên máy chủ riêng.',
+    title: '1. Dữ liệu thuộc toàn quyền sở hữu của bạn',
+    body: 'Mọi thông tin về quán ăn, món ngon, giá tiền, đánh giá, ghi chú và hình ảnh đều được lưu trực tiếp trên bộ nhớ thiết bị của bạn. ĂnNote hoạt động độc lập trên máy và không tự ý tải dữ liệu cá nhân lên máy chủ bên ngoài.',
   },
   {
     icon: EyeOff,
-    title: '2. Không tài khoản, không theo dõi',
-    body: 'Ứng dụng không yêu cầu đăng nhập, không thu thập họ tên, số điện thoại, email hay lịch sử hành vi, và không tích hợp quảng cáo hay công cụ phân tích bên thứ ba.',
+    title: '2. Không cần tài khoản, không theo dõi',
+    body: 'Ứng dụng không yêu cầu đăng ký hay đăng nhập, không thu thập họ tên, số điện thoại, email hay thói quen sử dụng, và không chứa quảng cáo hay công cụ theo dõi từ bên thứ ba.',
   },
   {
     icon: Camera,
-    title: '3. Quyền truy cập Máy ảnh, Ảnh & Vị trí',
-    body: 'Quyền Máy ảnh / Thư viện ảnh chỉ được sử dụng khi bạn chủ động chụp hoặc chọn ảnh cho quán/món. Quyền Vị trí (GPS) chỉ được kích hoạt khi bạn bấm nút định vị trên bản đồ để lấy tọa độ hiện tại.',
+    title: '3. Quyền truy cập trên điện thoại',
+    body: 'Quyền Máy ảnh và Thư viện ảnh chỉ được sử dụng khi bạn chủ động chụp hoặc chọn ảnh cho quán ăn và món ăn. Quyền Vị trí chỉ kích hoạt khi bạn nhấn định vị để xem vị trí hiện tại của mình trên bản đồ.',
   },
   {
     icon: Globe,
-    title: '4. Kết nối mạng tùy chọn',
-    body: 'Khi thiết bị có Internet và bạn mở Bản đồ hoặc bấm Kiểm tra cập nhật, ứng dụng chỉ gửi truy vấn cần thiết tới dịch vụ bản đồ mở (OpenStreetMap / Esri / Nominatim / Photon) hoặc kiểm tra phiên bản phát hành trên GitHub Releases.',
+    title: '4. Kết nối Internet khi sử dụng bản đồ hoặc cập nhật',
+    body: 'Khi thiết bị có mạng và bạn mở bản đồ để tìm đường hoặc chủ động bấm Kiểm tra cập nhật, ứng dụng chỉ gửi yêu cầu tối thiểu cần thiết để tải dữ liệu bản đồ và kiểm tra phiên bản phát hành mới nhất.',
   },
   {
     icon: Lock,
-    title: '5. Toàn quyền kiểm soát dữ liệu',
-    body: 'Bạn có toàn quyền xuất toàn bộ dữ liệu ra file .zip để tự lưu trữ, khôi phục lại bất cứ lúc nào hoặc xóa vĩnh viễn mọi dữ liệu ngay trong phần Cài đặt.',
+    title: '5. Chủ động sao lưu và xóa dữ liệu',
+    body: 'Bạn có toàn quyền xuất bản sao lưu để cất giữ hoặc chuyển sang điện thoại khác, khôi phục lại bất cứ lúc nào, hoặc xóa vĩnh viễn toàn bộ dữ liệu ngay trong phần Cài đặt.',
   },
 ];
 
