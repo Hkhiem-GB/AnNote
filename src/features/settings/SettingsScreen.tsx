@@ -1,30 +1,34 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
+  ChevronRight,
   Database,
-  Download,
   HardDrive,
+  Info,
   Moon,
   Palette,
+  RefreshCw,
+  ShieldCheck,
   Sparkles,
   Sun,
-  Trash2,
-  Upload,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { placeRepository } from '../../database/repositories/placeRepository';
-import { backupService, type BackupPreviewInfo } from '../../services/backupService';
 import { imageService } from '../../services/imageService';
+import { checkForAppUpdate } from '../../services/updateService';
 import type { JournalStats } from '../../types';
 import { APP_INFO, type ThemeMode } from '../../utils/constants';
-import { formatBytes, formatDateTimeVi } from '../../utils/format';
+import { formatBytes } from '../../utils/format';
 import { BrandLogo } from '../../components/common/BrandLogo';
-import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { VietnamFlag } from '../../components/common/VietnamFlag';
+import { UpdateCheckModal, type UpdateModalState } from '../../components/ui/UpdateCheckModal';
 
 interface SettingsScreenProps {
   theme: ThemeMode;
   onChangeTheme: (theme: ThemeMode) => void;
   stats: JournalStats;
-  onDataRestored: () => Promise<void>;
+  onOpenAbout: () => void;
+  onOpenBackupRestore: () => void;
+  onOpenPrivacyPolicy: () => void;
   onNotify: (text: string, type?: 'info' | 'success' | 'error') => void;
 }
 
@@ -32,22 +36,17 @@ export function SettingsScreen({
   theme,
   onChangeTheme,
   stats,
-  onDataRestored,
+  onOpenAbout,
+  onOpenBackupRestore,
+  onOpenPrivacyPolicy,
   onNotify,
 }: SettingsScreenProps) {
-  const restoreInputRef = useRef<HTMLInputElement>(null);
-
   const [storageInfo, setStorageInfo] = useState<{ fileCount: number; totalBytes: number }>({
     fileCount: 0,
     totalBytes: 0,
   });
-  const [busyAction, setBusyAction] = useState<'backup' | 'restore' | 'cleanup' | 'clear' | null>(
-    null
-  );
-
-  const [pendingRestoreFile, setPendingRestoreFile] = useState<File | null>(null);
-  const [restorePreview, setRestorePreview] = useState<BackupPreviewInfo | null>(null);
-  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const [isCleaning, setIsCleaning] = useState(false);
+  const [updateModal, setUpdateModal] = useState<UpdateModalState>({ open: false });
 
   const loadDiagnostics = useCallback(async () => {
     const usage = await imageService.getStorageUsage();
@@ -64,101 +63,29 @@ export function SettingsScreen({
     };
   }, [stats]);
 
-  const handleBackup = async () => {
-    setBusyAction('backup');
-    try {
-      const res = await backupService.createBackupZip();
-      const missingNote =
-        res.missingImageCount > 0 ? ` (${res.missingImageCount} ảnh bị thiếu)` : '';
-      onNotify(
-        res.shared
-          ? `Đã tạo file ${res.fileName} (${res.imageCount} ảnh)${missingNote}`
-          : `Đã tải xuống ${res.fileName} (${res.imageCount} ảnh)${missingNote}`,
-        'success'
-      );
-    } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Sao lưu thất bại', 'error');
-    } finally {
-      setBusyAction(null);
-    }
-  };
-
-  const handleSelectRestoreFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-
-    setBusyAction('restore');
-    try {
-      const preview = await backupService.inspectBackupFile(file);
-      setPendingRestoreFile(file);
-      setRestorePreview(preview);
-    } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'File sao lưu không hợp lệ', 'error');
-    } finally {
-      setBusyAction(null);
-    }
-  };
-
-  const handleConfirmRestore = async () => {
-    if (!pendingRestoreFile) return;
-    setBusyAction('restore');
-    try {
-      const res = await backupService.restoreFromZip(pendingRestoreFile);
-      await onDataRestored();
-      await loadDiagnostics();
-      const warn =
-        res.missingImageFiles.length > 0
-          ? ` (${res.missingImageFiles.length} ảnh không có trong ZIP)`
-          : '';
-      onNotify(
-        `Đã khôi phục ${res.placeCount} quán, ${res.dishCount} món, ${res.restoredImageCount} ảnh${warn}`,
-        'success'
-      );
-    } catch (err) {
-      onNotify(
-        err instanceof Error ? err.message : 'Khôi phục thất bại. Dữ liệu hiện tại được giữ nguyên.',
-        'error'
-      );
-    } finally {
-      setBusyAction(null);
-      setPendingRestoreFile(null);
-      setRestorePreview(null);
-    }
-  };
-
   const handleCleanupOrphans = async () => {
-    setBusyAction('cleanup');
+    setIsCleaning(true);
     try {
       const refs = await placeRepository.getAllReferencedPhotoPaths();
       const removed = await imageService.cleanupOrphanedImages(refs);
       await loadDiagnostics();
       onNotify(
-        removed > 0
-          ? `Đã dọn ${removed} file ảnh thừa.`
-          : 'Không có file ảnh thừa.',
+        removed > 0 ? `Đã dọn ${removed} file ảnh thừa.` : 'Không có file ảnh thừa.',
         'success'
       );
     } catch (err) {
       onNotify(err instanceof Error ? err.message : 'Không thể dọn bộ nhớ ảnh', 'error');
     } finally {
-      setBusyAction(null);
+      setIsCleaning(false);
     }
   };
 
-  const handleClearAll = async () => {
-    setBusyAction('clear');
-    try {
-      await backupService.clearAllData();
-      await onDataRestored();
-      await loadDiagnostics();
-      onNotify('Đã xóa toàn bộ dữ liệu.', 'success');
-    } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Không thể xóa dữ liệu', 'error');
-    } finally {
-      setBusyAction(null);
-      setConfirmClearOpen(false);
-    }
+  const handleCheckUpdate = async () => {
+    setUpdateModal({ open: true, phase: 'checking' });
+    const result = await checkForAppUpdate();
+    setUpdateModal((prev) =>
+      prev.open ? { open: true, phase: 'result', result } : prev
+    );
   };
 
   return (
@@ -169,35 +96,42 @@ export function SettingsScreen({
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.22 }}
     >
-      <header className="tab-header">
-        <div>
-          <h1>Cài đặt</h1>
-        </div>
+      <header className="tab-header settings-header-row">
+        <h1>Cài đặt</h1>
+        <VietnamFlag />
       </header>
 
-      {/* Logo only (no card) */}
+      {/* Centered Logo without card box */}
       <div className="settings-brand-hero">
         <div className="settings-logo">
           <BrandLogo theme={theme} />
         </div>
       </div>
 
-      {/* Theme Switcher (Light / Dark) */}
-      <section className="settings-card">
-        <div className="settings-card-head">
-          <Palette size={18} />
-          <h2>Giao diện</h2>
-        </div>
+      {/* 1. Giới thiệu (navigates to detail view) */}
+      <button type="button" className="settings-nav-row" onClick={onOpenAbout}>
+        <span className="settings-nav-icon">
+          <Info size={18} />
+        </span>
+        <span className="settings-nav-label">Giới thiệu</span>
+        <ChevronRight size={18} className="settings-nav-arrow" />
+      </button>
 
-        <div className="theme-toggle-grid" role="radiogroup" aria-label="Chọn giao diện">
+      {/* 2. Sáng / Tối (inline toggle, no hard outer card) */}
+      <section className="settings-inline-block" aria-label="Chế độ giao diện">
+        <div className="settings-inline-head">
+          <Palette size={17} />
+          <span>Giao diện</span>
+        </div>
+        <div className="theme-pill-switch" role="radiogroup" aria-label="Chọn giao diện">
           <button
             type="button"
             className={`theme-option-btn ${theme === 'dark' ? 'active' : ''}`}
             onClick={() => onChangeTheme('dark')}
             aria-pressed={theme === 'dark'}
           >
-            <Moon size={17} />
-            <span>Giao diện Tối</span>
+            <Moon size={16} />
+            <span>Tối</span>
           </button>
           <button
             type="button"
@@ -205,17 +139,17 @@ export function SettingsScreen({
             onClick={() => onChangeTheme('light')}
             aria-pressed={theme === 'light'}
           >
-            <Sun size={17} />
-            <span>Giao diện Sáng</span>
+            <Sun size={16} />
+            <span>Sáng</span>
           </button>
         </div>
       </section>
 
-      {/* Data & Storage Overview */}
-      <section className="settings-card">
-        <div className="settings-card-head">
-          <HardDrive size={18} />
-          <h2>Dữ liệu &amp; Bộ nhớ</h2>
+      {/* 3. Dữ liệu (inline stats + red Dọn dẹp button) */}
+      <section className="settings-data-block" aria-label="Dữ liệu và bộ nhớ">
+        <div className="settings-inline-head">
+          <HardDrive size={17} />
+          <span>Dữ liệu</span>
         </div>
 
         <div className="settings-stats-grid">
@@ -239,107 +173,51 @@ export function SettingsScreen({
 
         <button
           type="button"
-          className="settings-action-row"
+          className="btn-primary full settings-cleanup-btn"
           onClick={handleCleanupOrphans}
-          disabled={busyAction !== null}
+          disabled={isCleaning}
         >
-          <Sparkles size={18} />
-          <div>
-            <strong>Dọn dẹp ảnh thừa</strong>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          className="btn-danger full mt-14"
-          onClick={() => setConfirmClearOpen(true)}
-          disabled={busyAction !== null}
-        >
-          <Trash2 size={17} />
-          <span>Xóa toàn bộ dữ liệu</span>
+          <Sparkles size={17} />
+          <span>{isCleaning ? 'Đang dọn dẹp...' : 'Dọn dẹp'}</span>
         </button>
       </section>
 
-      {/* Backup & Restore */}
-      <section className="settings-card">
-        <div className="settings-card-head">
+      {/* 4. Sao lưu & Khôi phục (navigates to detail view) */}
+      <button type="button" className="settings-nav-row" onClick={onOpenBackupRestore}>
+        <span className="settings-nav-icon">
           <Database size={18} />
-          <h2>Sao lưu &amp; Khôi phục</h2>
-        </div>
+        </span>
+        <span className="settings-nav-label">Sao lưu và khôi phục</span>
+        <ChevronRight size={18} className="settings-nav-arrow" />
+      </button>
 
-        <div className="settings-btn-stack">
-          <button
-            type="button"
-            className="btn-primary full"
-            onClick={handleBackup}
-            disabled={busyAction !== null}
-          >
-            <Download size={18} />
-            <span>
-              {busyAction === 'backup' ? 'Đang đóng gói ZIP...' : 'Sao lưu dữ liệu (.zip)'}
-            </span>
-          </button>
+      {/* 5. Chính sách bảo mật (navigates to detail view) */}
+      <button type="button" className="settings-nav-row" onClick={onOpenPrivacyPolicy}>
+        <span className="settings-nav-icon">
+          <ShieldCheck size={18} />
+        </span>
+        <span className="settings-nav-label">Chính sách bảo mật</span>
+        <ChevronRight size={18} className="settings-nav-arrow" />
+      </button>
 
-          <button
-            type="button"
-            className="btn-secondary full"
-            onClick={() => restoreInputRef.current?.click()}
-            disabled={busyAction !== null}
-          >
-            <Upload size={18} />
-            <span>
-              {busyAction === 'restore' ? 'Đang kiểm tra file...' : 'Khôi phục từ file ZIP'}
-            </span>
-          </button>
-        </div>
+      {/* 6. Kiểm tra cập nhật (checks internet first -> checks GitHub releases) */}
+      <button type="button" className="settings-nav-row" onClick={handleCheckUpdate}>
+        <span className="settings-nav-icon">
+          <RefreshCw size={18} />
+        </span>
+        <span className="settings-nav-label">Kiểm tra cập nhật</span>
+        <ChevronRight size={18} className="settings-nav-arrow" />
+      </button>
 
-        <input
-          ref={restoreInputRef}
-          type="file"
-          accept=".zip,application/zip"
-          className="hidden-input"
-          onChange={handleSelectRestoreFile}
-        />
-      </section>
-
-      {/* Version at bottom */}
+      {/* Bottom Version */}
       <footer className="settings-version-footer">
         Phiên bản {APP_INFO.version}
       </footer>
 
-      {/* Confirm Restore Dialog */}
-      <ConfirmDialog
-        isOpen={restorePreview !== null}
-        title="Khôi phục dữ liệu?"
-        message={
-          restorePreview
-            ? `Bản sao lưu lúc ${formatDateTimeVi(restorePreview.manifest.exportedAt)}: ${restorePreview.manifest.counts.places} quán, ${restorePreview.manifest.counts.dishes} món, ${restorePreview.manifest.counts.images} ảnh.${
-                restorePreview.missingImagesInArchive.length > 0
-                  ? ` (${restorePreview.missingImagesInArchive.length} ảnh thiếu trong ZIP)`
-                  : ''
-              } Dữ liệu hiện tại sẽ được thay thế.`
-            : ''
-        }
-        confirmLabel="Khôi phục ngay"
-        destructive
-        isBusy={busyAction === 'restore'}
-        onConfirm={handleConfirmRestore}
-        onCancel={() => {
-          setPendingRestoreFile(null);
-          setRestorePreview(null);
-        }}
-      />
-
-      {/* Confirm Clear All Dialog */}
-      <ConfirmDialog
-        isOpen={confirmClearOpen}
-        title="Xóa toàn bộ dữ liệu?"
-        message="Tất cả quán ăn, món ăn, ghi chú và hình ảnh sẽ bị xóa vĩnh viễn."
-        confirmLabel="Xóa tất cả"
-        destructive
-        isBusy={busyAction === 'clear'}
-        onConfirm={handleClearAll}
-        onCancel={() => setConfirmClearOpen(false)}
+      <UpdateCheckModal
+        state={updateModal}
+        onRetry={handleCheckUpdate}
+        onClose={() => setUpdateModal({ open: false })}
       />
     </motion.div>
   );

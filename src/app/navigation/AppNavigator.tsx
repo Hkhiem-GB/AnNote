@@ -7,6 +7,7 @@ import { settingsRepository } from '../../database/repositories/settingsReposito
 import { BackRegistryProvider } from '../../hooks/BackRegistryProvider';
 import { useBackRegistry } from '../../hooks/useBackRegistry';
 import { useJournalData } from '../../hooks/useJournalData';
+import { useKeyboardOpen } from '../../hooks/useKeyboardOpen';
 import type { RouteView, Tab } from '../../types';
 import type { ThemeMode } from '../../utils/constants';
 import { LoadingView } from '../../components/common/StateViews';
@@ -25,6 +26,19 @@ const GalleryScreen = lazy(() =>
 );
 const SettingsScreen = lazy(() =>
   import('../../features/settings/SettingsScreen').then((m) => ({ default: m.SettingsScreen })),
+);
+const AboutScreen = lazy(() =>
+  import('../../features/settings/AboutScreen').then((m) => ({ default: m.AboutScreen })),
+);
+const BackupRestoreScreen = lazy(() =>
+  import('../../features/settings/BackupRestoreScreen').then((m) => ({
+    default: m.BackupRestoreScreen,
+  })),
+);
+const PrivacyPolicyScreen = lazy(() =>
+  import('../../features/settings/PrivacyPolicyScreen').then((m) => ({
+    default: m.PrivacyPolicyScreen,
+  })),
 );
 const PlaceFormScreen = lazy(() =>
   import('../../features/places/PlaceFormScreen').then((m) => ({ default: m.PlaceFormScreen })),
@@ -73,6 +87,7 @@ function applyThemeToDocument(mode: ThemeMode): void {
 function NavigatorContent() {
   const journal = useJournalData();
   const backRegistry = useBackRegistry();
+  const keyboardOpen = useKeyboardOpen();
 
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [minSplashDone, setMinSplashDone] = useState(false);
@@ -226,7 +241,7 @@ function NavigatorContent() {
   }, []);
 
   return (
-    <main className="app-shell">
+    <main className={`app-shell ${keyboardOpen ? 'keyboard-open' : ''}`}>
       <FoodBackdrop />
 
       <AnimatePresence>
@@ -272,7 +287,9 @@ function NavigatorContent() {
                     theme={theme}
                     onChangeTheme={handleChangeTheme}
                     stats={journal.stats}
-                    onDataRestored={bumpData}
+                    onOpenAbout={() => pushView({ name: 'settings-about' })}
+                    onOpenBackupRestore={() => pushView({ name: 'backup-restore' })}
+                    onOpenPrivacyPolicy={() => pushView({ name: 'settings-privacy' })}
                     onNotify={notify}
                   />
                 </Suspense>
@@ -282,6 +299,7 @@ function NavigatorContent() {
 
           <BottomNav
             activeTab={activeTab}
+            hidden={keyboardOpen}
             onSelectTab={selectTab}
             onOpenAdd={() => setShowAddSheet(true)}
           />
@@ -380,6 +398,22 @@ function NavigatorContent() {
                 onDeleted={bumpData}
                 onNotify={notify}
               />
+            )}
+
+            {currentView.name === 'settings-about' && (
+              <AboutScreen theme={theme} onBack={popView} />
+            )}
+
+            {currentView.name === 'backup-restore' && (
+              <BackupRestoreScreen
+                onBack={popView}
+                onDataRestored={bumpData}
+                onNotify={notify}
+              />
+            )}
+
+            {currentView.name === 'settings-privacy' && (
+              <PrivacyPolicyScreen onBack={popView} />
             )}
           </Suspense>
         </div>

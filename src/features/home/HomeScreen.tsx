@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   ChevronRight,
   Coffee,
@@ -29,6 +29,8 @@ export function HomeScreen({
   onCreatePlace,
 }: HomeScreenProps) {
   const [showFilters, setShowFilters] = useState(false);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const hasActiveFilters =
     journal.searchQuery.trim().length > 0 ||
@@ -37,6 +39,14 @@ export function HomeScreen({
 
   const activeFilterCount =
     journal.selectedCategoryIds.length + (journal.favoritesOnly ? 1 : 0);
+
+  const isSearching = isSearchFocused || journal.searchQuery.trim().length > 0;
+
+  const handleResetFilters = () => {
+    journal.clearFilters();
+    setIsSearchFocused(false);
+    searchInputRef.current?.blur();
+  };
 
   return (
     <motion.div
@@ -55,9 +65,12 @@ export function HomeScreen({
       <div className="search-box">
         <Search size={19} className="search-icon" />
         <input
+          ref={searchInputRef}
           type="search"
           value={journal.searchQuery}
           onChange={(e) => journal.setSearchQuery(e.target.value)}
+          onFocus={() => setIsSearchFocused(true)}
+          onBlur={() => setIsSearchFocused(false)}
           placeholder="Tìm quán, món ăn..."
           aria-label="Tìm quán, món ăn"
           className="search-input"
@@ -66,7 +79,11 @@ export function HomeScreen({
           <button
             type="button"
             className="search-clear-btn"
-            onClick={() => journal.setSearchQuery('')}
+            onClick={() => {
+              journal.setSearchQuery('');
+              setIsSearchFocused(false);
+              searchInputRef.current?.blur();
+            }}
             aria-label="Xóa từ khóa tìm kiếm"
           >
             <X size={16} />
@@ -165,33 +182,46 @@ export function HomeScreen({
         </div>
       )}
 
-      <section className="stats-card">
-        <div className="stats-top">
-          <div>
-            <h2>Hành trình ẩm thực</h2>
-          </div>
-          <div className="stats-icon">
-            <Heart size={21} />
-          </div>
-        </div>
+      <AnimatePresence initial={false}>
+        {!isSearching && (
+          <motion.div
+            key="home-stats-collapse"
+            className="stats-collapse"
+            initial={{ opacity: 0, height: 0, y: -10, scale: 0.96 }}
+            animate={{ opacity: 1, height: 'auto', y: 0, scale: 1 }}
+            exit={{ opacity: 0, height: 0, y: -10, scale: 0.96 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <section className="stats-card">
+              <div className="stats-top">
+                <div>
+                  <h2>Hành trình ẩm thực</h2>
+                </div>
+                <div className="stats-icon">
+                  <Heart size={21} />
+                </div>
+              </div>
 
-        <div className="stats-numbers">
-          <div>
-            <strong>{journal.stats.placeCount}</strong>
-            <span>Quán đã lưu</span>
-          </div>
-          <div className="stats-divider" />
-          <div>
-            <strong>{journal.stats.dishCount}</strong>
-            <span>Món đã thử</span>
-          </div>
-          <div className="stats-divider" />
-          <div>
-            <strong>{journal.stats.photoCount}</strong>
-            <span>Ảnh kỷ niệm</span>
-          </div>
-        </div>
-      </section>
+              <div className="stats-numbers">
+                <div>
+                  <strong>{journal.stats.placeCount}</strong>
+                  <span>Quán đã lưu</span>
+                </div>
+                <div className="stats-divider" />
+                <div>
+                  <strong>{journal.stats.dishCount}</strong>
+                  <span>Món đã thử</span>
+                </div>
+                <div className="stats-divider" />
+                <div>
+                  <strong>{journal.stats.photoCount}</strong>
+                  <span>Ảnh kỷ niệm</span>
+                </div>
+              </div>
+            </section>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <section className="section-block">
         <div className="section-heading">
@@ -199,7 +229,7 @@ export function HomeScreen({
             <h2>Quán của tôi</h2>
           </div>
           {hasActiveFilters ? (
-            <button type="button" className="text-button" onClick={journal.clearFilters}>
+            <button type="button" className="text-button" onClick={handleResetFilters}>
               Xem tất cả <ChevronRight size={16} />
             </button>
           ) : (
@@ -219,7 +249,7 @@ export function HomeScreen({
               icon={<Search size={28} />}
               title="Không tìm thấy quán phù hợp"
               action={
-                <button type="button" className="btn-secondary" onClick={journal.clearFilters}>
+                <button type="button" className="btn-secondary" onClick={handleResetFilters}>
                   Xóa bộ lọc
                 </button>
               }

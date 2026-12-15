@@ -8,7 +8,9 @@ export type RouteView =
   | { name: 'dish-create'; placeId?: number }
   | { name: 'dish-edit'; dishId: number }
   | { name: 'dish-detail'; dishId: number }
-  | { name: 'backup-restore'; mode?: 'backup' | 'restore' };
+  | { name: 'backup-restore'; mode?: 'backup' | 'restore' }
+  | { name: 'settings-about' }
+  | { name: 'settings-privacy' };
 
 export interface Category {
   id: number;

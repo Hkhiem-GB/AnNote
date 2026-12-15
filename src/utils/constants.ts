@@ -1,7 +1,7 @@
 export const APP_INFO = {
   appId: 'com.hoka.annote',
   appName: 'ĂnNote',
-  version: '1.0.1',
+  version: '1.0.2',
   slogan: 'Ăn ngon · Ghi nhớ · Đi ngay',
   backupFormatVersion: 1,
   imageDirectory: 'annote_images',

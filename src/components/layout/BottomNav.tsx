@@ -11,13 +11,23 @@ const tabs: Array<{ id: Tab; label: string; icon: typeof House }> = [
 
 interface BottomNavProps {
   activeTab: Tab;
+  hidden?: boolean;
   onSelectTab: (tab: Tab) => void;
   onOpenAdd: () => void;
 }
 
-export function BottomNav({ activeTab, onSelectTab, onOpenAdd }: BottomNavProps) {
+export function BottomNav({
+  activeTab,
+  hidden = false,
+  onSelectTab,
+  onOpenAdd,
+}: BottomNavProps) {
   return (
-    <nav className="bottom-nav" aria-label="Điều hướng chính">
+    <nav
+      className={`bottom-nav ${hidden ? 'keyboard-hidden' : ''}`}
+      aria-label="Điều hướng chính"
+      aria-hidden={hidden}
+    >
       {tabs.slice(0, 2).map((tab) => {
         const Icon = tab.icon;
         const active = activeTab === tab.id;
