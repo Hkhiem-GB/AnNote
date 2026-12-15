@@ -7,7 +7,7 @@
   position: relative;
   background: var(--bg-backdrop);
   color: var(--text);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .app-content {
@@ -38,10 +38,11 @@
 .sub-screen {
   position: relative;
   z-index: 1;
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   background: transparent;
 }
 
@@ -235,8 +236,8 @@
 }
 
 .sub-header {
-  position: sticky;
-  top: 0;
+  position: relative;
+  flex-shrink: 0;
   z-index: 15;
   display: flex;
   align-items: center;
@@ -1024,6 +1025,10 @@
 /* Forms (Place & Dish) */
 .form-scroll {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
   padding: 16px 18px calc(32px + env(safe-area-inset-bottom));
 }
 
@@ -1442,6 +1447,10 @@
 /* Detail Screens */
 .detail-scroll {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
   padding: 16px 18px calc(36px + env(safe-area-inset-bottom));
 }
 
